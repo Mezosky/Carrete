@@ -12,7 +12,7 @@ enum DailymotionDownload {
         let qualities: [String: [Source]]?
     }
 
-    private static let unsupported = DownloadError("Dailymotion no ofrece una versión compatible de este video.")
+    private static let unsupported = DownloadError("Dailymotion does not offer a compatible version of this video.")
 
     static func fetch(id: String, in directory: URL, session: URLSession, delegate: URLSessionTaskDelegate? = nil,
                       progress: @MainActor (Double) -> Void) async throws -> URL {
@@ -93,7 +93,7 @@ enum DailymotionDownload {
             var parts: [URL] = []
             for line in lines {
                 if line.hasPrefix("#EXT-X-KEY:") || line.hasPrefix("#EXT-X-SESSION-KEY:") {
-                    throw DownloadError("Este video está protegido.")
+                    throw DownloadError("This video is protected.")
                 }
                 if line.hasPrefix("#EXT-X-BYTERANGE:") || line == "#EXT-X-DISCONTINUITY" {
                     throw unsupported
@@ -140,7 +140,7 @@ enum DailymotionDownload {
             do {
                 let (data, response) = try await session.data(from: url)
                 try DownloadError.check(response)
-                guard !data.isEmpty else { throw DownloadError("Se recibió un segmento vacío.") }
+                guard !data.isEmpty else { throw DownloadError("The server returned an empty video segment.") }
                 return data
             } catch {
                 try Task.checkCancellation()

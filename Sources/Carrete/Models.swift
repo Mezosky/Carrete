@@ -112,11 +112,11 @@ final class Library: ObservableObject {
     func name(of shelf: Shelf) -> String {
         switch shelf {
         case .all:
-            return "Todos"
+            return "All"
         case .unfiled:
-            return "Sin carpeta"
+            return "Unfiled"
         case .folder(let id):
-            return folders.first(where: { $0.id == id })?.name ?? "Carpeta"
+            return folders.first(where: { $0.id == id })?.name ?? "Folder"
         }
     }
 
@@ -144,7 +144,7 @@ final class Library: ObservableObject {
         save()
     }
 
-    /// Elimina la carpeta; sus links quedan en "Sin carpeta".
+    /// Elimina la carpeta; sus links quedan en "Unfiled".
     func deleteFolder(_ id: UUID) {
         folders.removeAll { $0.id == id }
         for index in links.indices where links[index].folderID == id {

@@ -46,10 +46,10 @@ struct HomeView: View {
                                        : max(320, proxy.size.height - 64))
                             VStack(alignment: .leading, spacing: 30) {
                                 if !continuing.isEmpty {
-                                    shelf("Seguir viendo", items: continuing, columns: columns)
+                                    shelf("Continue Watching", items: continuing, columns: columns)
                                 }
                                 if !recent.isEmpty {
-                                    shelf("Agregados recientemente", items: recent, columns: columns)
+                                    shelf("Recently Added", items: recent, columns: columns)
                                 }
                                 if scenes {
                                     SceneStrip(item: item, columns: columns) { play(item, $0) }
@@ -61,11 +61,11 @@ struct HomeView: View {
                         }
                     } else {
                         ContentUnavailableView {
-                            Label("Tu biblioteca de videos", systemImage: "film.stack")
+                            Label("Your Video Library", systemImage: "film.stack")
                         } description: {
-                            Text("Guarda tu primer enlace para verlo aquí.")
+                            Text("Add your first video link to see it here.")
                         } actions: {
-                            Button("Agregar enlace") { adding = true }
+                            Button("Add Link") { adding = true }
                                 .buttonStyle(HomeActionStyle(primary: true))
                         }
                         .frame(height: proxy.size.height - 64)
@@ -81,7 +81,7 @@ struct HomeView: View {
         }
         .background {
             if !searching && tab != .home {
-                Button("Volver a Inicio") { tab = .home }
+                Button("Back to Home") { tab = .home }
                     .keyboardShortcut(.cancelAction)
                     .frame(width: 0, height: 0).clipped().accessibilityHidden(true)
             }
@@ -99,20 +99,20 @@ struct HomeView: View {
                 Text("Carrete").font(.system(size: 23, weight: .heavy)).tracking(-0.7)
             }
             .padding(.trailing, 12)
-            Button("Inicio") { tab = .home; closeSearch() }
+            Button("Home") { tab = .home; closeSearch() }
                 .keyboardShortcut("1", modifiers: .command)
                 .foregroundStyle(tab == .home ? .white : .white.opacity(0.68))
-            Button("Biblioteca") { tab = .library; closeSearch() }
+            Button("Library") { tab = .library; closeSearch() }
                 .keyboardShortcut("2", modifiers: .command)
                 .foregroundStyle(tab == .library ? .white : .white.opacity(0.68))
-            Button("Descargas") { tab = .downloads; closeSearch() }
+            Button("Downloads") { tab = .downloads; closeSearch() }
                 .keyboardShortcut("3", modifiers: .command)
                 .foregroundStyle(tab == .downloads ? .white : .white.opacity(0.68))
             Spacer(minLength: 0)
             if searching {
                 HStack {
                     Image(systemName: "magnifyingglass")
-                    TextField("Buscar por título o autor", text: $query)
+                    TextField("Search by title or creator", text: $query)
                         .textFieldStyle(.plain)
                         .focused($searchFocus)
                         .onExitCommand { closeSearch() }
@@ -120,7 +120,7 @@ struct HomeView: View {
                             await Task.yield()
                             searchFocus = true
                         }
-                    Button("Cerrar búsqueda", systemImage: "xmark.circle.fill") { closeSearch() }
+                    Button("Close Search", systemImage: "xmark.circle.fill") { closeSearch() }
                         .keyboardShortcut(.cancelAction)
                         .labelStyle(.iconOnly)
                 }
@@ -128,14 +128,14 @@ struct HomeView: View {
                 .frame(width: 215, height: 34)
                 .background(.white.opacity(0.12), in: Capsule())
             } else {
-                Button("Buscar", systemImage: "magnifyingglass") { searching = true }
+                Button("Search", systemImage: "magnifyingglass") { searching = true }
                     .font(.system(size: 17, weight: .medium))
                     .labelStyle(.iconOnly)
                     .keyboardShortcut("f")
-                    .help("Buscar (⌘F)")
+                    .help("Search (⌘F)")
             }
             Button { adding = true } label: {
-                Label("Agregar enlace", systemImage: "plus")
+                Label("Add Link", systemImage: "plus")
                     .padding(.horizontal, 15)
                     .frame(height: 34)
                     .background(.white.opacity(0.13), in: Capsule())
@@ -162,18 +162,18 @@ struct HomeView: View {
 
     private var addSheet: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("Agregar enlace").font(.title2.bold())
+            Text("Add Link").font(.title2.bold())
             HStack {
-                TextField("Pega un enlace de video", text: $link)
+                TextField("Paste a video link", text: $link)
                     .textFieldStyle(.roundedBorder)
                     .onSubmit(add)
-                Button("Pegar") { link = NSPasteboard.general.string(forType: .string) ?? "" }
+                Button("Paste") { link = NSPasteboard.general.string(forType: .string) ?? "" }
             }
             if let notice { Text(notice).foregroundStyle(.secondary) }
             HStack {
                 Spacer()
-                Button("Cancelar", role: .cancel) { adding = false }.keyboardShortcut(.cancelAction)
-                Button("Agregar", action: add).keyboardShortcut(.defaultAction)
+                Button("Cancel", role: .cancel) { adding = false }.keyboardShortcut(.cancelAction)
+                Button("Add", action: add).keyboardShortcut(.defaultAction)
             }
         }
         .padding(26).frame(width: 460)
@@ -181,7 +181,7 @@ struct HomeView: View {
 
     private func add() {
         guard let url = LinkResolver.normalize(link) else {
-            notice = "Introduce un enlace válido."
+            notice = "Enter a valid link."
             adding = true
             return
         }
@@ -232,7 +232,7 @@ struct HomeView: View {
                     }
                     if let duration = item.duration { Text(Format.duration(duration)).fixedSize() }
                     if item.isDownloaded {
-                        Label("Descargado", systemImage: "checkmark.circle.fill")
+                        Label("Downloaded", systemImage: "checkmark.circle.fill")
                             .fixedSize()
                     }
                 }
@@ -241,7 +241,7 @@ struct HomeView: View {
                 if let duration = item.duration, item.resumePoint > 0 {
                     HStack(spacing: 12) {
                         WatchProgress(item: item).frame(width: min(230, width * 0.21))
-                        Text("Quedan \(Int(ceil((Double(duration) - item.resumePoint) / 60))) min")
+                        Text("\(Int(ceil((Double(duration) - item.resumePoint) / 60))) min left")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(.white.opacity(0.8))
                     }
@@ -250,12 +250,12 @@ struct HomeView: View {
                     Button {
                         play(item, nil)
                     } label: {
-                        Label(item.resumePoint > 0 ? "Continuar" : "Reproducir", systemImage: "play.fill")
+                        Label(item.resumePoint > 0 ? "Resume" : "Play", systemImage: "play.fill")
                     }
                     .buttonStyle(HomeActionStyle(primary: true))
                     if item.resumePoint > 0 {
-                        Button("Desde el principio", systemImage: "arrow.counterclockwise") { play(item, 0) }
-                            .help("Reproducir desde el principio")
+                        Button("Start Over", systemImage: "arrow.counterclockwise") { play(item, 0) }
+                            .help("Play from Beginning")
                             .labelStyle(.iconOnly)
                             .buttonStyle(HomeActionStyle())
                     }
@@ -304,7 +304,7 @@ struct HomeView: View {
         }
         .help(item.title)
         .contextMenu {
-            Button("Destacar en Inicio") { chosen = item.id; tab = .home; closeSearch() }
+            Button("Feature on Home") { chosen = item.id; tab = .home; closeSearch() }
             DownloadButton(item: item)
         }
     }
@@ -373,11 +373,11 @@ private struct VideoRail<Entry: Identifiable, Tile: View>: View {
                 Text(title).font(.system(size: 21, weight: .bold))
                 Spacer()
                 if entries.count > columns {
-                    Button("Anterior", systemImage: "chevron.left") {
+                    Button("Previous", systemImage: "chevron.left") {
                         first = entries[max(0, index - columns)].id
                     }
                     .disabled(index == 0)
-                    Button("Siguiente", systemImage: "chevron.right") {
+                    Button("Next", systemImage: "chevron.right") {
                         first = entries[min(entries.count - columns, index + columns)].id
                     }
                     .disabled(index >= entries.count - columns)
@@ -414,7 +414,7 @@ private struct SceneStrip: View {
         let duration = item.duration ?? 0
         let count = min(16, max(5, duration / 180))
         let scenes = (0..<count).map { Scene(id: duration * $0 / count) }
-        VideoRail(title: "Explorar escenas", entries: scenes, columns: columns) { scene in
+        VideoRail(title: "Explore Scenes", entries: scenes, columns: columns) { scene in
             Button { play(Double(scene.id)) } label: {
                 Color(white: 0.09).aspectRatio(16/9, contentMode: .fit)
                     .overlay {
@@ -430,7 +430,7 @@ private struct SceneStrip: View {
                     .clipShape(.rect(cornerRadius: 10))
             }
             .buttonStyle(FilmButtonStyle())
-            .help("Reproducir desde \(Format.duration(scene.id))")
+            .help("Play from \(Format.duration(scene.id))")
         }
     }
 }

@@ -1,98 +1,77 @@
 # Carrete
 
-Guarda enlaces de video en tu Mac, ordénalos en carpetas y retoma la reproducción donde la dejaste. Carrete está hecha con SwiftUI para macOS 14 o posterior.
+A native video library for macOS. Save links, organize them into folders, and pick up where you left off.
 
-![Inicio de Carrete con un video destacado y la fila Seguir viendo](docs/screenshots/inicio.png)
+![Carrete Home with a featured video and the Continue Watching row](docs/screenshots/home.png)
 
-## Biblioteca
+## Getting started
 
-Busca por título o autor y alterna entre portadas y lista. Arrastra un video a una carpeta o usa «Mover a» en el menú contextual.
+Carrete requires macOS 14 or later and Xcode or the Xcode Command Line Tools.
 
-![Biblioteca con carpetas y portadas](docs/screenshots/biblioteca.png)
-
-## Reproducción
-
-- Abre videos de Dailymotion en su reproductor integrado con WebKit.
-- Reproduce enlaces directos con AVPlayer, incluidos MP4, M4V, MOV, M3U8, MP3 y M4A.
-- Abre otras páginas en una vista web con reglas de bloqueo de contenido.
-- Usa la ventana flotante para seguir viendo el video mientras trabajas.
-
-## Descargas
-
-Usa la flecha hacia abajo bajo el reproductor, el menú «…» o el clic derecho sobre
-un link. El porcentaje aparece bajo el título. Pulsa la X para cancelar o el icono de
-carpeta para mostrar la descarga en Finder.
-
-- Los archivos directos conservan su formato. Los videos compatibles de Dailymotion
-  se guardan como MP4 en `~/Movies/Carrete`. Si el nombre existe, se añade un número.
-- Al volver a abrir el video, Carrete usa la copia local. Si la borras, vuelve al enlace.
-  Quitar un link de la biblioteca conserva el archivo en disco.
-- Para Dailymotion se admiten videos bajo demanda con MP4 directo o HLS sin cifrado
-  y con pistas combinadas. No se descargan transmisiones en vivo, videos protegidos
-  ni enlaces genéricos a listas `m3u8`. Deja la app abierta hasta que termine la descarga.
-
-![Descargas en vista de lista con el progreso de reproducción](docs/screenshots/descargas.png)
-
-## Atajos de teclado
-
-| Teclas | Acción |
-| --- | --- |
-| `Esc` | Cierra la búsqueda, devuelve el video flotante a su ventana o sale de pantalla completa. Si estás en el reproductor, vuelve a la vista anterior. Desde Biblioteca o Descargas, vuelve a Inicio. |
-| `Espacio` o `K` | Pausar o reanudar |
-| `←` / `→` | Retroceder o avanzar 5 segundos |
-| `J` / `L` | Retroceder o avanzar 10 segundos |
-| `↓` / `↑` | Bajar o subir el volumen del video en pasos del 5 % |
-| `M` | Silenciar o activar el sonido |
-| `F` | Entrar o salir de pantalla completa |
-| `⌘[` | Volver desde el reproductor |
-| `⌘1` / `⌘2` / `⌘3` | Abrir Inicio, Biblioteca o Descargas |
-| `⌘F` | Buscar |
-| `⌘N` / `⇧⌘V` | Agregar un enlace o pegarlo directamente |
-| `⌃⌘S` | Mostrar u ocultar las carpetas |
-
-Los controles de reproducción funcionan con archivos directos, copias locales y videos de Dailymotion cuando su reproductor permite controlar el video.
-
-## Compilar
-
-Requiere macOS 14+ y Xcode (o las Command Line Tools).
-
-```bash
-bash build.sh        # compila, arma build/Carrete.app y la abre
-swift run            # alternativa rápida, sin .app
-bash build.sh --no-open  # actualiza la app sin interrumpir una sesión abierta
-swift test           # pruebas de biblioteca, descargas y atajos
+```
+git clone https://github.com/Mezosky/Carrete.git
+cd Carrete
+bash build.sh
 ```
 
-También se puede abrir `Package.swift` directamente en Xcode.
+The script builds and opens `build/Carrete.app`. Use `bash build.sh --no-open` to update the app without interrupting an open session. You can also open `Package.swift` in Xcode, run `swift run` for development, or run `swift test` to check the build.
 
-## Dónde está cada cosa
+Select **Add Link** to paste a video URL. On Home, select **Resume** to continue watching or use the circular arrow to start over. For downloaded videos with a known duration, **Explore Scenes** lets you jump to a specific moment. Carrete generates scene thumbnails locally.
 
-| Archivo | Qué hace |
+## Library
+
+Search by title or creator, switch between grid and list views, and sort by title, date added, or last watched. Drag a video onto a folder or choose **Move to** from its context menu. Double-click a title to edit it.
+
+![My Library in grid view with folders and playback progress](docs/screenshots/library.png)
+
+## Playback and downloads
+
+Carrete plays Dailymotion videos in an embedded WebKit player. Direct links to MP4, M4V, MOV, M3U8, MP3, and M4A files use AVPlayer. Other pages open in a web view with content blocking. You can move the player into a floating window while you work.
+
+Click the download arrow on a video or choose **Download** from its menu. Keep the app open until the download finishes. Use the cancel button to stop a download or the folder icon to reveal a saved file in Finder.
+
+- Direct files keep their original format. Compatible Dailymotion videos are saved as MP4 files in `~/Movies/Carrete`. Carrete adds a number if the filename already exists.
+- Dailymotion downloads support on-demand MP4 and unencrypted HLS with combined audio and video. Live streams, protected content, and standalone M3U8 links are excluded.
+- Playback uses the local copy when available. If you delete the file, Carrete uses the original link. Removing a library entry leaves the downloaded file on disk.
+
+![Downloads in list view with saved videos and resume times](docs/screenshots/downloads.png)
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
 | --- | --- |
-| `Models.swift` | Links, carpetas y la biblioteca (JSON en `~/Library/Application Support/Carrete`) |
-| `LinkResolver.swift` | Reconoce el tipo de link y pide título/miniatura a la API pública de Dailymotion |
-| `Blockers.swift` | Reglas de bloqueo (`WKContentRuleList`) |
-| `Players.swift` | Sesión de reproducción (`WKWebView` / `AVPlayerView`), ventana flotante, encuadre y posición |
-| `PlaybackKeys.swift` | Atajos del reproductor |
-| `Upscaler.swift` | Reescalado en GPU (bicúbico + RCAS) para los reproductores web |
-| `Downloads.swift` | Descargas, progreso, cancelación y guardado en disco |
-| `DailymotionDownload.swift` | Selección de fuente, descarga de segmentos y exportación a MP4 con AVFoundation |
-| `ContentView.swift`, `HomeView.swift` | Navegación, portada destacada, escenas y reproductor |
-| `LibraryView.swift` | Biblioteca, búsqueda, carpetas y descargas |
-| `Cover.swift` | Caché de portadas y reescalado con Core Image |
-| `CarreteMark.swift`, `Scripts/MakeIcon.swift` | Símbolo vectorial e icono de macOS |
+| `Esc` | Close search, bring the floating player back, or exit full screen. In the player, return to the previous view. From Library or Downloads, return Home. |
+| `Space` or `K` | Play or pause |
+| `←` / `→` | Skip back or forward 5 seconds |
+| `J` / `L` | Skip back or forward 10 seconds |
+| `↓` / `↑` | Lower or raise video volume by 5% |
+| `M` | Mute or unmute |
+| `F` | Toggle full screen |
+| `⌘[` | Go back from the player |
+| `⌘1` / `⌘2` / `⌘3` | Open Home, Library, or Downloads |
+| `⌘F` | Search |
+| `⌘N` / `⇧⌘V` | Add a link or paste one directly |
+| `⌃⌘S` | Show or hide folders |
 
-## Uso
+Playback shortcuts work with direct media, downloads, and Dailymotion videos that expose playback controls to the app.
 
-- En Inicio, usa Continuar para retomar el video o la flecha circular para empezar de nuevo.
-- Explorar escenas permite saltar a momentos de un video descargado con duración conocida.
-  Las miniaturas se generan en el Mac sin modificar el archivo.
-- Usa el menú «…» para cambiar el título o quitar el enlace.
-- Las portadas de Dailymotion se guardan en `~/Library/Caches/Carrete/Portadas`.
-  Las ampliaciones para la pantalla usan Lanczos y una máscara de enfoque suave.
-  El archivo en caché conserva la resolución original.
+## Local storage
 
-## Regenerar el icono
+Carrete stores the library in `~/Library/Application Support/Carrete/library.json` and original Dailymotion artwork in `~/Library/Caches/Carrete/Portadas`. It scales and sharpens covers for display without modifying the cached originals.
+
+## Project structure
+
+| Files | Responsibility |
+| --- | --- |
+| `Models.swift`, `LinkResolver.swift` | Library storage, folders, link detection, and metadata |
+| `ContentView.swift`, `HomeView.swift`, `LibraryView.swift` | Navigation, featured video, scene previews, search, and downloads |
+| `Players.swift`, `PlaybackKeys.swift` | Playback sessions, floating player, watch progress, and keyboard shortcuts |
+| `Blockers.swift`, `Upscaler.swift` | WebKit content rules and GPU upscaling for web playback |
+| `Downloads.swift`, `DailymotionDownload.swift` | Download progress, cancellation, media selection, and MP4 export |
+| `Cover.swift` | Artwork caching and Core Image scaling |
+| `CarreteMark.swift`, `Scripts/MakeIcon.swift` | Vector logo and macOS app icon |
+
+## Rebuild the app icon
 
 ```bash
 mkdir -p build
@@ -102,13 +81,13 @@ iconutil -c icns build/Carrete.iconset -o Support/Carrete.icns
 bash build.sh --no-open
 ```
 
-## Créditos de las capturas
+## Screenshot credits
 
-Las capturas muestran una biblioteca de demostración con títulos, duraciones y progreso ficticios. Las imágenes de portada proceden del archivo de la NASA.
+The screenshots show a demo library with fictional titles, creators, durations, and viewing progress. Cover images come from the NASA Image and Video Library.
 
-- [Saturno](https://images.nasa.gov/details/PIA17172) · NASA/JPL-Caltech/SSI
-- [La Tierra desde la Luna](https://images.nasa.gov/details/as08-14-2383) · NASA, William Anders
-- [Apolo 11](https://images.nasa.gov/details/as11-40-5903) · NASA, Neil Armstrong
-- [Nebulosa de Orión](https://images.nasa.gov/details/PIA01322) · NASA/JPL-Caltech/STScI
-- [Descenso de Perseverance](https://images.nasa.gov/details/PIA24428) · NASA/JPL-Caltech
+- [Saturn](https://images.nasa.gov/details/PIA17172) · NASA/JPL-Caltech/SSI
+- [Earthrise](https://images.nasa.gov/details/as08-14-2383) · NASA, William Anders
+- [Apollo 11](https://images.nasa.gov/details/as11-40-5903) · NASA, Neil Armstrong
+- [Orion Nebula](https://images.nasa.gov/details/PIA01322) · NASA/JPL-Caltech/STScI
+- [Perseverance landing](https://images.nasa.gov/details/PIA24428) · NASA/JPL-Caltech
 - [Venus](https://images.nasa.gov/details/PIA00271) · NASA/JPL

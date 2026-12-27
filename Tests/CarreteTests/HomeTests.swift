@@ -3,6 +3,20 @@ import XCTest
 @testable import Carrete
 
 final class HomeTests: XCTestCase {
+    @MainActor
+    func testEnglishLibraryLabels() {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let library = Library(directory: directory)
+        XCTAssertEqual(library.name(of: .all), "All")
+        XCTAssertEqual(library.name(of: .unfiled), "Unfiled")
+        XCTAssertEqual(Format.linkCount(0), "No links")
+        XCTAssertEqual(Format.linkCount(1), "1 link")
+        XCTAssertEqual(Format.linkCount(2), "2 links")
+        let folder = library.addFolder(named: "Películas")
+        XCTAssertEqual(folder?.name, "Películas")
+    }
+
     func testResumePoint() {
         var item = LinkResolver.makeItem(url: URL(string: "https://example.com/video.mp4")!, folderID: nil)
         item.duration = 240

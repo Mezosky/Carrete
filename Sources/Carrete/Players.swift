@@ -10,8 +10,8 @@ enum VideoFit: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .fit: return "Ajustar"
-        case .fill: return "Llenar"
+        case .fit: return "Fit"
+        case .fill: return "Fill"
         case .zoom125: return "125 %"
         case .zoom150: return "150 %"
         case .zoom200: return "200 %"

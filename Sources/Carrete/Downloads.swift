@@ -7,10 +7,10 @@ struct DownloadError: LocalizedError {
 
     static func check(_ response: URLResponse) throws {
         if let http = response as? HTTPURLResponse, http.statusCode != 200 {
-            throw DownloadError("El servidor respondió \(http.statusCode).")
+            throw DownloadError("The server returned HTTP \(http.statusCode).")
         }
         if ["text/html", "application/json"].contains(response.mimeType) {
-            throw DownloadError("El enlace no devolvió un archivo multimedia.")
+            throw DownloadError("This link does not point to a media file.")
         }
     }
 }
@@ -72,7 +72,7 @@ final class DownloadManager: ObservableObject {
                     defer { try? FileManager.default.removeItem(at: url) }
                     try DownloadError.check(response)
                     guard (try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) > 0 else {
-                        throw DownloadError("El archivo está vacío.")
+                        throw DownloadError("The file is empty.")
                     }
                     try FileManager.default.moveItem(at: url, to: file)
                     name = item.url.lastPathComponent

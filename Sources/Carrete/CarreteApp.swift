@@ -31,7 +31,7 @@ struct SidebarCommand: View {
     @AppStorage("sidebarHidden") private var sidebarHidden = false
 
     var body: some View {
-        Button(sidebarHidden ? "Mostrar carpetas" : "Ocultar carpetas") {
+        Button(sidebarHidden ? "Show Folders" : "Hide Folders") {
             sidebarHidden.toggle()
         }
         .keyboardShortcut("s", modifiers: [.command, .control])

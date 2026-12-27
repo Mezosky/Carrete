@@ -55,11 +55,11 @@ struct ContentView: View {
                 Color.black
                 if session.isFloating {
                     VStack(spacing: 10) {
-                        Text("Se está viendo en la ventana flotante")
+                        Text("Playing in a floating window")
                             .font(.system(size: 15, weight: .semibold))
                             .fontWidth(.expanded)
                             .foregroundStyle(.white)
-                        Button("Traer de vuelta") {
+                        Button("Bring Back") {
                             session.setFloating(false, title: item.title)
                         }
                     }
@@ -88,7 +88,7 @@ struct DetailBar: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 16) {
-            Button(action: goBack) { Label("Volver", systemImage: "chevron.left") }
+            Button(action: goBack) { Label("Back", systemImage: "chevron.left") }
                 .buttonStyle(.borderless)
                 .keyboardShortcut("[", modifiers: .command)
             VStack(alignment: .leading, spacing: 3) {
@@ -97,7 +97,7 @@ struct DetailBar: View {
                     .fontWidth(.expanded)
                     .lineLimit(2)
                     .onTapGesture(count: 2) { startRenaming() }
-                    .help("Doble clic para cambiar el título")
+                    .help("Double-click to edit the title")
                 Text(subtitle)
                     .font(.system(size: 12))
                     .monospacedDigit()
@@ -111,10 +111,10 @@ struct DetailBar: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 12)
         .background(.bar)
-        .alert("Cambiar título", isPresented: $renaming) {
-            TextField("Título", text: $titleDraft)
-            Button("Guardar título") { library.rename(item.id, to: titleDraft) }
-            Button("Cancelar", role: .cancel) {}
+        .alert("Edit Title", isPresented: $renaming) {
+            TextField("Title", text: $titleDraft)
+            Button("Save Title") { library.rename(item.id, to: titleDraft) }
+            Button("Cancel", role: .cancel) {}
         }
     }
 
@@ -125,21 +125,21 @@ struct DetailBar: View {
 
     private var subtitle: String {
         if let error = downloads.errors[item.id] {
-            return "No se pudo descargar. \(error)"
+            return "Download failed. \(error)"
         }
         if let fraction = downloads.progress[item.id] {
-            if fraction >= 0.99 { return "Guardando archivo…" }
-            return fraction > 0 ? "Descargando \(Int(fraction * 100)) %" : "Descargando…"
+            if fraction >= 0.99 { return "Saving file…" }
+            return fraction > 0 ? "Downloading \(Int(fraction * 100))%" : "Downloading…"
         }
         var parts: [String] = []
         if let author = item.author, !author.isEmpty { parts.append(author) }
         if let position = item.position, position > 5 {
             let watched = Format.duration(Int(position))
-            parts.append(item.duration.map { "\(watched) de \(Format.duration($0))" } ?? "vas en \(watched)")
+            parts.append(item.duration.map { "\(watched) of \(Format.duration($0))" } ?? "Watched to \(watched)")
         } else if let duration = item.duration {
             parts.append(Format.duration(duration))
         }
-        if item.isDownloaded { parts.append("guardado en Películas/Carrete") }
+        if item.isDownloaded { parts.append("Saved to Movies/Carrete") }
         return parts.joined(separator: ", ")
     }
 
@@ -155,34 +155,34 @@ struct DetailBar: View {
             } label: {
                 Image(systemName: session.isFloating ? "pip.exit" : "pip.enter")
             }
-            .help(session.isFloating ? "Traer de vuelta a esta ventana" : "Ver en una ventana flotante")
+            .help(session.isFloating ? "Return to this window" : "Play in a floating window")
 
             Menu {
-                Picker("Tamaño", selection: $session.fit) {
+                Picker("Video Size", selection: $session.fit) {
                     ForEach(VideoFit.allCases) { option in
                         Text(option.label).tag(option)
                     }
                 }
                 .pickerStyle(.inline)
                 Divider()
-                Toggle("Reescalado por GPU", isOn: $session.upscale)
+                Toggle("GPU Upscaling", isOn: $session.upscale)
                     .disabled(!session.supportsWebPresentation)
-                Toggle("Realzar color", isOn: $session.enhanceColor)
+                Toggle("Enhance Color", isOn: $session.enhanceColor)
                     .disabled(!session.supportsWebPresentation)
             } label: {
                 Image(systemName: "slider.horizontal.3")
             }
             .menuIndicator(.hidden)
             .fixedSize()
-            .help("Tamaño y mejora de imagen")
+            .help("Video size and picture settings")
 
             Menu {
-                Button("Cambiar título…") { startRenaming() }
-                Button("Copiar link") {
+                Button("Edit Title…") { startRenaming() }
+                Button("Copy Link") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(item.url.absoluteString, forType: .string)
                 }
-                Button("Abrir en el navegador") {
+                Button("Open in Browser") {
                     NSWorkspace.shared.open(item.url)
                 }
                 if item.isDownloadable || item.isDownloaded {
@@ -194,7 +194,7 @@ struct DetailBar: View {
             }
             .menuIndicator(.hidden)
             .fixedSize()
-            .help("Más acciones")
+            .help("More actions")
         }
         .buttonStyle(.borderless)
         .menuStyle(.borderlessButton)
@@ -210,21 +210,21 @@ struct DownloadButton: View {
 
     var body: some View {
         if downloads.progress[item.id] != nil {
-            Button("Cancelar descarga", systemImage: "xmark.circle") {
+            Button("Cancel Download", systemImage: "xmark.circle") {
                 downloads.cancel(item.id)
             }
-            .help("Cancelar descarga")
+            .help("Cancel Download")
         } else if item.isDownloaded {
-            Button("Mostrar en Finder", systemImage: "folder.fill") {
+            Button("Show in Finder", systemImage: "folder.fill") {
                 NSWorkspace.shared.activateFileViewerSelecting([item.playableURL])
             }
-            .help("Mostrar en Finder")
+            .help("Show in Finder")
         } else if item.isDownloadable {
-            let title = downloads.errors[item.id] == nil ? "Descargar" : "Reintentar descarga"
+            let title = downloads.errors[item.id] == nil ? "Download" : "Retry Download"
             Button(title, systemImage: "arrow.down.circle.fill") {
                 downloads.start(item, library: library)
             }
-            .help(title + " en Películas/Carrete")
+            .help(title + " to Movies/Carrete")
         }
     }
 }

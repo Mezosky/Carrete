@@ -15,7 +15,16 @@ struct LibraryView: View {
     let play: (LinkItem, Double?) -> Void
 
     private enum Order: String, CaseIterable {
+        // Preserve the original stored values independently of the display language.
         case recent = "Más recientes", title = "Título", watched = "Última reproducción"
+
+        var label: String {
+            switch self {
+            case .recent: return "Recently Added"
+            case .title: return "Title"
+            case .watched: return "Last Watched"
+            }
+        }
     }
     private enum Edit: Equatable {
         case newFolder, folder(UUID), title(UUID)
@@ -48,30 +57,30 @@ struct LibraryView: View {
         let videos = items
         VStack(alignment: .leading, spacing: 22) {
             HStack(spacing: 16) {
-                Text(tab == .home ? "Resultados" : tab == .library ? "Mi biblioteca" : "Descargas")
+                Text(tab == .home ? "Search Results" : tab == .library ? "My Library" : "Downloads")
                     .font(.system(size: 30, weight: .bold)).tracking(-0.7)
                 Text(Format.linkCount(videos.count))
                     .foregroundStyle(.white.opacity(0.70))
                 Spacer()
                 if tab == .library {
-                    Button(hideFolders ? "Mostrar carpetas" : "Ocultar carpetas", systemImage: "folder") {
+                    Button(hideFolders ? "Show Folders" : "Hide Folders", systemImage: "folder") {
                         hideFolders.toggle()
                     }
                     .labelStyle(.iconOnly)
-                    .help(hideFolders ? "Mostrar carpetas" : "Ocultar carpetas")
+                    .help(hideFolders ? "Show Folders" : "Hide Folders")
                 }
                 Menu {
-                    Picker("Ordenar por", selection: $order) {
-                        ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    Picker("Sort By", selection: $order) {
+                        ForEach(Order.allCases, id: \.self) { Text($0.label).tag($0) }
                     }.pickerStyle(.inline)
                 } label: {
-                    Label(order.rawValue, systemImage: "arrow.up.arrow.down")
+                    Label(order.label, systemImage: "arrow.up.arrow.down")
                 }
                 .menuStyle(.borderlessButton).fixedSize()
-                .help("Ordenar")
+                .help("Sort")
                 HStack(spacing: 0) {
-                    layoutButton(false, icon: "square.grid.2x2.fill", title: "Portadas")
-                    layoutButton(true, icon: "list.bullet", title: "Lista")
+                    layoutButton(false, icon: "square.grid.2x2.fill", title: "Grid")
+                    layoutButton(true, icon: "list.bullet", title: "List")
                 }
                 .padding(3).background(.white.opacity(0.09), in: Capsule())
             }
@@ -95,9 +104,9 @@ struct LibraryView: View {
         }
         .padding(.top, 20).padding(.bottom, 32)
         .alert(editTitle, isPresented: Binding(get: { edit != nil }, set: { if !$0 { edit = nil } })) {
-            TextField("Nombre", text: $draft)
-            Button("Guardar", action: commit).disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            Button("Cancelar", role: .cancel) { edit = nil }
+            TextField("Name", text: $draft)
+            Button("Save", action: commit).disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            Button("Cancel", role: .cancel) { edit = nil }
         }
         .onChange(of: hideFolders) { _, hidden in
             if hidden { shelf = .all }
@@ -129,8 +138,8 @@ struct LibraryView: View {
                                 return true
                             }
                             .contextMenu {
-                                Button("Renombrar carpeta") { draft = folder.name; edit = .folder(folder.id) }
-                                Button("Eliminar carpeta", role: .destructive) {
+                                Button("Rename Folder") { draft = folder.name; edit = .folder(folder.id) }
+                                Button("Delete Folder", role: .destructive) {
                                     if shelf == .folder(folder.id) { shelf = .all }
                                     library.deleteFolder(folder.id)
                                 }
@@ -138,7 +147,7 @@ struct LibraryView: View {
                     }
                 }
             }.scrollIndicators(.hidden)
-            Button("Nueva carpeta", systemImage: "folder.badge.plus") {
+            Button("New Folder", systemImage: "folder.badge.plus") {
                 draft = ""
                 edit = .newFolder
             }
@@ -159,17 +168,17 @@ struct LibraryView: View {
     private var empty: some View {
         ContentUnavailableView {
             if !query.isEmpty || tab == .home {
-                Label("Sin coincidencias", systemImage: "magnifyingglass")
+                Label("No Results", systemImage: "magnifyingglass")
             } else if tab == .downloads {
-                Label("Aún no hay descargas", systemImage: "arrow.down.circle")
+                Label("No Downloads Yet", systemImage: "arrow.down.circle")
             } else {
-                Label(shelf == .all ? "Aún no has guardado videos" : "Esta carpeta está vacía", systemImage: "folder")
+                Label(shelf == .all ? "No Saved Videos" : "This Folder Is Empty", systemImage: "folder")
             }
         } description: {
-            if !query.isEmpty { Text("Prueba con otro título o autor.") }
-            else if tab == .downloads { Text("Usa la flecha de descarga para ver un video sin conexión.") }
+            if !query.isEmpty { Text("Try a different title or creator.") }
+            else if tab == .downloads { Text("Click the download arrow to watch a video offline.") }
         } actions: {
-            if tab == .library && query.isEmpty { Button("Agregar enlace", action: add) }
+            if tab == .library && query.isEmpty { Button("Add Link", action: add) }
         }
         .frame(maxWidth: .infinity, minHeight: 250)
     }
@@ -185,16 +194,16 @@ struct LibraryView: View {
                     .frame(maxWidth: large ? 520 : .infinity, alignment: .leading)
                     .lineLimit(large ? 3 : 1)
                     .onTapGesture(count: 2) { rename(item) }
-                    .help("Doble clic para cambiar el título")
+                    .help("Double-click to edit the title")
                 HStack(spacing: 14) {
                     if let author = item.author ?? item.url.host { Text(author).lineLimit(1) }
                     if let duration = item.duration { Text(Format.duration(duration)) }
-                    if item.isDownloaded { Label("Descargado", systemImage: "checkmark.circle.fill") }
+                    if item.isDownloaded { Label("Downloaded", systemImage: "checkmark.circle.fill") }
                 }.foregroundStyle(.white.opacity(0.70))
                 if item.resumePoint > 0 {
                     HStack(spacing: 12) {
                         if item.duration != nil { WatchProgress(item: item).frame(maxWidth: large ? 220 : 120) }
-                        Text("Visto hasta \(Format.duration(Int(item.resumePoint)))")
+                        Text("Resume at \(Format.duration(Int(item.resumePoint)))")
                             .font(.system(size: 13)).foregroundStyle(.white.opacity(0.70))
                     }
                 }
@@ -202,7 +211,7 @@ struct LibraryView: View {
                 if large {
                     HStack(spacing: 10) {
                         Button { play(item, nil) } label: {
-                            Label(item.resumePoint > 0 ? "Continuar" : "Reproducir", systemImage: "play.fill")
+                            Label(item.resumePoint > 0 ? "Resume" : "Play", systemImage: "play.fill")
                         }.buttonStyle(HomeActionStyle(primary: true))
                         DownloadButton(item: item).buttonStyle(HomeActionStyle()).labelStyle(.iconOnly)
                         options(item)
@@ -247,7 +256,7 @@ struct LibraryView: View {
                 .clipShape(.rect(cornerRadius: 10))
         }
         .buttonStyle(FilmButtonStyle())
-        .accessibilityLabel("Reproducir \(item.title)")
+        .accessibilityLabel("Play \(item.title)")
         .focused($focused, equals: item.id)
         .onDeleteCommand { if focused == item.id { remove(item) } }
         .draggable(item.id.uuidString)
@@ -266,27 +275,27 @@ struct LibraryView: View {
             Image(systemName: "ellipsis").font(.system(size: 16, weight: .bold))
                 .frame(width: 32, height: 28)
         }
-        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("Más opciones")
+        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("More options")
     }
 
     @ViewBuilder private func actions(_ item: LinkItem) -> some View {
-        Button("Reproducir desde el principio") { play(item, 0) }
+        Button("Play from Beginning") { play(item, 0) }
         DownloadButton(item: item)
         Divider()
-        Button("Cambiar título…") { rename(item) }
-        Menu("Mover a") {
-            Button("Sin carpeta") { library.move([item.id], to: nil) }
+        Button("Edit Title…") { rename(item) }
+        Menu("Move to") {
+            Button("Unfiled") { library.move([item.id], to: nil) }
             ForEach(library.folders) { folder in
                 Button(folder.name) { library.move([item.id], to: folder.id) }
             }
         }
-        Button("Copiar enlace") {
+        Button("Copy Link") {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(item.url.absoluteString, forType: .string)
         }
-        Button("Abrir en el navegador") { NSWorkspace.shared.open(item.url) }
+        Button("Open in Browser") { NSWorkspace.shared.open(item.url) }
         Divider()
-        Button("Quitar de Carrete", role: .destructive) { remove(item) }
+        Button("Remove from Carrete", role: .destructive) { remove(item) }
     }
 
     private func remove(_ item: LinkItem) {
@@ -301,9 +310,9 @@ struct LibraryView: View {
 
     private var editTitle: String {
         switch edit {
-        case .newFolder: return "Nueva carpeta"
-        case .folder: return "Renombrar carpeta"
-        case .title: return "Cambiar título"
+        case .newFolder: return "New Folder"
+        case .folder: return "Rename Folder"
+        case .title: return "Edit Title"
         case nil: return ""
         }
     }

@@ -87,7 +87,7 @@ struct Blockers {
         return await withCheckedContinuation { (continuation: CheckedContinuation<WKContentRuleList?, Never>) in
             store.compileContentRuleList(forIdentifier: identifier, encodedContentRuleList: json) { list, error in
                 if let error {
-                    NSLog("Carrete: no se pudieron compilar las reglas %@: %@", identifier, String(describing: error))
+                    NSLog("Carrete failed to compile rules %@ (%@)", identifier, String(describing: error))
                 }
                 continuation.resume(returning: list)
             }

@@ -48,7 +48,7 @@ enum LinkResolver {
     static func makeItem(url: URL, folderID: UUID?) -> LinkItem {
         if let id = dailymotionID(from: url) {
             return LinkItem(url: url, kind: .dailymotion, videoID: id,
-                            title: "Video de Dailymotion", folderID: folderID)
+                            title: "Dailymotion Video", folderID: folderID)
         }
         if mediaExtensions.contains(url.pathExtension.lowercased()) {
             let name = url.deletingPathExtension().lastPathComponent
@@ -60,7 +60,7 @@ enum LinkResolver {
         }
         let path = url.path == "/" ? "" : url.path
         return LinkItem(url: url, kind: .web,
-                        title: (url.host ?? "Página") + path,
+                        title: (url.host ?? "Page") + path,
                         author: url.host, folderID: folderID)
     }
 
@@ -119,9 +119,9 @@ enum Format {
 
     static func linkCount(_ count: Int) -> String {
         switch count {
-        case 0: return "Sin enlaces"
-        case 1: return "1 enlace"
-        default: return "\(count) enlaces"
+        case 0: return "No links"
+        case 1: return "1 link"
+        default: return "\(count) links"
         }
     }
 }

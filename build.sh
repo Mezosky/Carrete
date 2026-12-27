@@ -27,7 +27,7 @@ if [ "$PREVIOUS_ICON" != "$ICON" ]; then
   REGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
   if [ -x "$REGISTER" ]; then "$REGISTER" -f "$PWD/$APP" || true; fi
 fi
-echo "Listo: $PWD/$APP"
+echo "Built $PWD/$APP"
 if [ "${1:-}" != "--no-open" ]; then
   # Cierra la versión anterior para que se abra la recién compilada.
   pkill -x Carrete 2>/dev/null && sleep 1 || true
