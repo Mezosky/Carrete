@@ -1,6 +1,19 @@
-# Carrete
+<h1 align="center">
+  <img src="docs/carrete.png" alt="" width="144" height="144"><br>
+  Carrete
+</h1>
 
-A native video library for macOS. Save links, organize them into folders, and pick up where you left off.
+<p align="center">
+  <strong>A native video library for macOS</strong><br>
+  Save video links, watch offline, and pick up where you left off.
+</p>
+
+<p align="center">
+  <a href="#getting-started">Get started</a> ·
+  <a href="#library">Library</a> ·
+  <a href="#playback-and-downloads">Downloads</a> ·
+  <a href="#keyboard-shortcuts">Keyboard shortcuts</a>
+</p>
 
 ![Carrete Home with a featured video and the Continue Watching row](docs/screenshots/home.png)
 
